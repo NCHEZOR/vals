@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💝</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .heartbeat-animation {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 25%, #ffd6eb 50%, #ffb8d9 75%, #ff9dc6 100%);
+        }
+        
+        .button-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .emoji-transition {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .heart-bg {
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 182, 193, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 105, 180, 0.2) 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body class="gradient-bg heart-bg min-h-screen flex items-center justify-center p-4">
+    
+    <!-- Generator View -->
+    <div id="generatorView" class="hidden max-w-md w-full">
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-4 border-pink-200">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-4 heartbeat-animation">💝</div>
+                <h1 class="text-4xl font-bold text-pink-600 mb-2">Valentine's Proposal</h1>
+                <p class="text-gray-600">Create a special link to pop the question!</p>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label for="phoneNumber" class="block text-sm font-semibold text-gray-700 mb-2">
+                        Your WhatsApp Number
+                    </label>
+                    <input 
+                        type="tel" 
+                        id="phoneNumber" 
+                        placeholder="e.g., 1234567890"
+                        class="w-full px-4 py-3 border-2 border-pink-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition"
+                    />
+                    <p class="text-xs text-gray-500 mt-1">Enter with country code (no + or spaces)</p>
+                </div>
+                
+                <button 
+                    id="generateBtn"
+                    class="w-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-bold py-4 px-6 rounded-xl hover:from-pink-600 hover:to-red-600 transform hover:scale-105 transition shadow-lg"
+                >
+                    💌 Generate Proposal Link
+                </button>
+                
+                <div id="linkContainer" class="hidden space-y-3">
+                    <div class="bg-pink-50 border-2 border-pink-300 rounded-xl p-4">
+                        <p class="text-xs text-gray-600 mb-2">Your proposal link:</p>
+                        <p id="generatedLink" class="text-sm text-pink-600 font-mono break-all"></p>
+                    </div>
+                    <button 
+                        id="copyBtn"
+                        class="w-full bg-pink-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-pink-700 transition shadow"
+                    >
+                        📋 Copy Link
+                    </button>
+                    <p id="copySuccess" class="hidden text-center text-green-600 font-semibold text-sm">
+                        ✓ Link copied! Share it with your special someone 💕
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Proposal View -->
+    <div id="proposalView" class="hidden max-w-lg w-full">
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 md:p-12 border-4 border-pink-200">
+            <div class="text-center space-y-6">
+                <div id="emoji" class="text-8xl emoji-transition float-animation">🥰</div>
+                
+                <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-red-600">
+                    Will You Be My Valentine?
+                </h1>
+                
+                <p class="text-lg md:text-xl text-gray-700 leading-relaxed">
+                    I've been thinking about this moment... and I just had to ask. 
+                    Would you make me the happiest person and be my Valentine? 💖
+                </p>
+                
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
+                    <button 
+                        id="yesBtn"
+                        class="button-transition bg-gradient-to-r from-green-400 to-green-600 text-white font-bold py-4 px-8 rounded-2xl hover:shadow-xl transform hover:-translate-y-1"
+                        style="font-size: 1.25rem;"
+                    >
+                        Yes! 💚
+                    </button>
+                    
+                    <button 
+                        id="noBtn"
+                        class="button-transition bg-gradient-to-r from-gray-400 to-gray-600 text-white font-bold py-4 px-8 rounded-2xl hover:shadow-xl"
+                        style="font-size: 1.25rem;"
+                    >
+                        No
+                    </button>
+                </div>
+                
+                <p class="text-sm text-gray-500 italic">Choose wisely... 💝</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let noClickCount = 0;
+        const emojis = ['🥰', '🥺', '😢', '😭', '💔', '😿', '🙁'];
+        const noButtonTexts = ['No', 'Are you sure?', 'Really?', 'Please reconsider...', 'Pretty please?', 'Think again...', 'One more chance?'];
+        
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const partnerPhone = urlParams.get('partner');
+        
+        // DOM elements
+        const generatorView = document.getElementById('generatorView');
+        const proposalView = document.getElementById('proposalView');
+        const phoneInput = document.getElementById('phoneNumber');
+        const generateBtn = document.getElementById('generateBtn');
+        const linkContainer = document.getElementById('linkContainer');
+        const generatedLink = document.getElementById('generatedLink');
+        const copyBtn = document.getElementById('copyBtn');
+        const copySuccess = document.getElementById('copySuccess');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const emoji = document.getElementById('emoji');
+        
+        // Show appropriate view
+        if (partnerPhone) {
+            proposalView.classList.remove('hidden');
+        } else {
+            generatorView.classList.remove('hidden');
+        }
+        
+        // Generate link functionality
+        generateBtn.addEventListener('click', () => {
+            const phone = phoneInput.value.trim();
+            
+            if (!phone) {
+                alert('Please enter your WhatsApp number!');
+                return;
+            }
+            
+            if (!/^\d{10,15}$/.test(phone)) {
+                alert('Please enter a valid phone number (10-15 digits, no spaces or special characters)');
+                return;
+            }
+            
+            const currentUrl = window.location.href.split('?')[0];
+            const proposalUrl = `${currentUrl}?partner=${phone}`;
+            
+            generatedLink.textContent = proposalUrl;
+            linkContainer.classList.remove('hidden');
+            copySuccess.classList.add('hidden');
+        });
+        
+        // Copy to clipboard
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(generatedLink.textContent);
+                copySuccess.classList.remove('hidden');
+                copyBtn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = '📋 Copy Link';
+                }, 2000);
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = generatedLink.textContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                copySuccess.classList.remove('hidden');
+            }
+        });
+        
+        // No button click handler
+        noBtn.addEventListener('click', () => {
+            noClickCount++;
+            
+            // Add shake animation
+            noBtn.classList.add('shake-animation');
+            setTimeout(() => {
+                noBtn.classList.remove('shake-animation');
+            }, 500);
+            
+            // Update emoji
+            const emojiIndex = Math.min(noClickCount, emojis.length - 1);
+            emoji.textContent = emojis[emojiIndex];
+            emoji.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                emoji.style.transform = 'scale(1)';
+            }, 300);
+            
+            // Update No button text
+            const textIndex = Math.min(noClickCount, noButtonTexts.length - 1);
+            noBtn.textContent = noButtonTexts[textIndex];
+            
+            // Shrink No button - after "One more chance?" it keeps shrinking to disappear
+            let noScale;
+            if (noClickCount <= 6) {
+                // Normal shrinking up to "One more chance?"
+                noScale = Math.max(0.5, 1 - (noClickCount * 0.1));
+            } else {
+                // Continue shrinking beyond 0.5 until it disappears
+                noScale = Math.max(0, 0.4 - ((noClickCount - 6) * 0.15));
+            }
+            
+            const noFontSize = Math.max(0.5, 1.25 - (noClickCount * 0.08));
+            noBtn.style.transform = `scale(${noScale})`;
+            noBtn.style.fontSize = `${noFontSize}rem`;
+            noBtn.style.opacity = noScale === 0 ? '0' : '1';
+            
+            // Disable button when it disappears
+            if (noScale === 0) {
+                noBtn.style.pointerEvents = 'none';
+            }
+            
+            // Grow Yes button
+            const yesScale = 1 + (noClickCount * 0.15);
+            const yesFontSize = 1.25 + (noClickCount * 0.1);
+            yesBtn.style.transform = `scale(${yesScale})`;
+            yesBtn.style.fontSize = `${yesFontSize}rem`;
+            
+            // Make Yes button more prominent
+            if (noClickCount >= 3) {
+                yesBtn.classList.add('heartbeat-animation');
+            }
+        });
+        
+        // Yes button click handler
+        yesBtn.addEventListener('click', () => {
+            // Trigger confetti
+            const duration = 3000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+            
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+            
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+                
+                const particleCount = 50 * (timeLeft / duration);
+                
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                    colors: ['#ff69b4', '#ff1493', '#ff69b4', '#ffc0cb', '#ff6b9d']
+                });
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#ff69b4', '#ff1493', '#ff69b4', '#ffc0cb', '#ff6b9d']
+                });
+            }, 250);
+            
+            // Update UI
+            emoji.textContent = '🎉';
+            yesBtn.textContent = 'Yay! 💕';
+            yesBtn.classList.add('heartbeat-animation');
+            noBtn.style.display = 'none';
+            
+            // Redirect to WhatsApp after delay
+            setTimeout(() => {
+                const message = encodeURIComponent("I said YES! I will be your Valentine!");
+                const whatsappUrl = `https://wa.me/${partnerPhone}?text=${message}`;
+                window.location.href = whatsappUrl;
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
